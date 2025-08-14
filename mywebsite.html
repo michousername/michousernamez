@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micho Nebula</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load custom fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Define custom CSS for a cyberpunk aesthetic */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000; /* Deep black for cyberpunk theme */
+            color: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Full-screen canvas for the code rain effect */
+        #code-rain-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Glassmorphism effect for the main card and the new folder */
+        .glassmorphism-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Cool, glowing button style */
+        .cool-btn {
+            position: relative;
+            background: linear-gradient(45deg, #4f46e5, #0ea5e9);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            font-weight: 600;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .cool-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: all 0.5s ease-in-out;
+            z-index: -1;
+        }
+
+        .cool-btn:hover:before {
+            left: 100%;
+        }
+
+        .cool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Glowing text animation for the title */
+        .glow-text {
+            animation: text-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes text-glow {
+            from {
+                text-shadow: 0 0 5px #38bdf8, 0 0 10px #38bdf8, 0 0 20px #38bdf8, 0 0 30px #38bdf8;
+            }
+            to {
+                text-shadow: 0 0 10px #7dd3fc, 0 0 20px #7dd3fc, 0 0 30px #7dd3fc, 0 0 40px #7dd3fc;
+            }
+        }
+        
+        /* New style for the social media links */
+        .social-link {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border-radius: 9999px; /* Rounded pill shape */
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* Social media link-specific colors */
+        .facebook-link:hover {
+            background: rgba(24, 119, 242, 0.3);
+            box-shadow: 0 5px 20px rgba(24, 119, 242, 0.5);
+        }
+        .instagram-link:hover {
+            background: rgba(225, 48, 108, 0.3);
+            box-shadow: 0 5px 20px rgba(225, 48, 108, 0.5);
+        }
+        .tiktok-link:hover {
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Canvas for the code rain effect -->
+    <canvas id="code-rain-canvas"></canvas>
+
+    <!-- Main Content Cards -->
+    <div id="main-card" class="glassmorphism-card rounded-2xl p-6 md:p-12 w-full max-w-lg mx-auto text-center z-10">
+        
+        <h1 id="main-title" class="text-4xl md:text-5xl font-bold text-white mb-4 glow-text uppercase font-['Orbitron']"></h1>
+        
+        <p class="text-sm md:text-lg text-gray-300 mb-8">
+            A new era of digital interaction. Explore the possibilities.
+        </p>
+        <p class="text-sm md:text-lg text-gray-300 mb-8">
+            Enter Micho's password to Log-in.
+        </p>
+
+        <div id="password-container" class="hidden flex-col items-center justify-center space-y-4 mb-4">
+            <input type="password" id="password-input" class="bg-gray-800 text-white rounded-md p-3 w-full max-w-xs text-center border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter Password">
+            <p id="error-message" class="text-sm text-red-500 hidden">Incorrect password. Please try again.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <button id="password-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg">
+                Enter Password
+            </button>
+            <button id="login-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg hidden">
+                Login
+            </button>
+        </div>
+    </div>
+
+    <div id="folder-content" class="glassmorphism-card rounded-2xl p-6 md:p-12 w-full max-w-lg mx-auto text-center z-10 hidden">
+        <h2 class="text-3xl font-bold text-sky-400 mb-4 uppercase font-['Orbitron']">Secret Folder</h2>
+        <p class="text-lg text-gray-300 mb-4">
+            Welcome, authorized user. This is your hidden digital space.
+        </p>
+        <h3 class="text-2xl font-bold text-white mb-6 uppercase font-['Orbitron']">My Socials</h3>
+        <div class="flex flex-col space-y-4">
+            <a href="https://www.facebook.com/share/1JHbMzVA3D/" target="_blank" class="social-link facebook-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="mr-2">
+                    <path d="M12 2C6.477 2 2 6.477 2 12c0 5.088 3.708 9.297 8.567 9.873V14.13H8.093V12h2.474V9.333c0-2.43 1.455-3.757 3.655-3.757 1.05 0 2.167.19 2.167.19v2.387h-1.215c-1.198 0-1.57.744-1.57 1.512V12h2.645l-.426 2.13h-2.219v7.744c4.859-.576 8.567-4.785 8.567-9.873C22 6.477 17.523 2 12 2z"/>
+                </svg>
+                My Facebook
+            </a>
+            <a href="https://www.instagram.com/mingyu_stlybsoou?igsh=cTl4M3p5cnp2dWdh" target="_blank" class="social-link instagram-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="mr-2">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07c3.252.148 4.774 1.83 4.904 4.904.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.13 3.074-1.652 4.596-4.904 4.904-.652.03-1.022.046-1.32.046H7.173c-1.267 0-1.647-.012-4.85-.07-3.252-.148-4.774-1.83-4.904-4.904-.058-1.266-.07-1.646-.07-4.85s.012-3.535.067-4.78c.319 2.891 1.188 3.686 3.805 3.805 1.245.055 1.64.067 4.78.067s3.535-.012 4.78-.067c2.617-.119 3.486-.914 3.805-3.805.055-1.245.067-1.64.067-4.78s-.012-3.535-.067-4.78c-.319-2.891-1.188-3.686-3.805-3.805-1.245-.055-1.64-.067-4.78-.067zM12 9.043c-1.637 0-2.955 1.318-2.955 2.955s1.318 2.955 2.955 2.955 2.955-1.318 2.955-2.955-1.318-2.955-2.955-2.955zm6.75-5.32c-.752 0-1.365.613-1.365 1.365s.613 1.365 1.365 1.365 1.365-.613 1.365-1.365-.613-1.365-1.365-1.365z"/>
+                </svg>
+                My Instagram
+            </a>
+            <a href="https://www.tiktok.com/@itsme_maykoqt?_t=ZS-8ypfSIqyYaq&_r=1" target="_blank" class="social-link tiktok-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="mr-2">
+                    <path d="M17.156 12.115c.01-.157.013-.314.013-.471 0-1.564-.811-2.91-2.001-3.693-.651-.43-1.464-.672-2.336-.713V4.995h-2.148v7.015c.162 0 .317.027.46.066 2.193.593 3.652 2.721 3.447 5.176-.23 2.707-2.784 4.796-5.467 4.551-2.684-.245-4.75-2.793-4.52-5.503.11-1.378.852-2.673 2.006-3.488V8.988c-2.458 1.455-4.004 4.093-4.004 7.023 0 4.908 3.992 8.892 8.89 8.892 4.908 0 8.89-3.996 8.89-8.893 0-1.848-.577-3.568-1.579-4.995z"/>
+                </svg>
+                My TikTok
+            </a>
+            <button id="continue-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg mt-4">
+                Continue
+            </button>
+        </div>
+    </div>
+    
+    <div id="about-me-page" class="hidden glassmorphism-card rounded-2xl p-6 md:p-12 w-full max-w-2xl mx-auto text-center z-10">
+        <h2 class="text-3xl font-bold text-sky-400 mb-4 uppercase font-['Orbitron']">About Micho</h2>
+        <div class="space-y-6 text-left text-gray-300">
+            <p>
+                Hello there! 👋 My name is Micho, and I'm a passionate Grade-12 student at <strong class="text-white">Davao del Norte State College</strong>. I'm currently pursuing a degree in <strong class="text-white">Information Technology</strong>, and I love diving into the world of code, design, and all things tech.
+            </p>
+            <p>
+                When I'm not studying or working on a project, you can find me exploring the beautiful nature around my home in <strong class="text-white">Nabunturan, Barangay Linda, Davao Region</strong>. I enjoy spending time with family, hanging out with friends, and of course, staying connected on social media. 
+            </p>
+            <p>
+                This website is a small project I made to showcase some of my skills and give a glimpse into my digital space. Thanks for stopping by!
+            </p>
+        </div>
+        <button id="back-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg mt-8">
+            Continue
+        </button>
+    </div>
+
+    <!-- Page for favorite movies -->
+    <div id="favorite-movies-page" class="hidden glassmorphism-card rounded-2xl p-6 md:p-12 w-full max-w-2xl mx-auto text-center z-10">
+        <h2 class="text-3xl font-bold text-sky-400 mb-4 uppercase font-['Orbitron']">My Favorite Movies</h2>
+        <div class="space-y-8 text-left text-gray-300">
+            <div class="space-y-2">
+                <h3 class="text-2xl font-bold text-white font-['Orbitron']">2gether: The Series</h3>
+                <p>
+                    A popular Thai romantic comedy series that follows the story of a college student named Tine, who is trying to get rid of a persistent admirer. He asks the handsome and popular Sarawat to be his fake boyfriend, but their pretend relationship soon develops into something more.
+                </p>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-2xl font-bold text-white font-['Orbitron']">Kinnporsche: The Series</h3>
+                <p>
+                    A gritty and action-packed Thai series that blends romance, drama, and crime. It tells the tale of Kinn, the second son of a mafia family, who hires a courageous and skilled bartender named Porsche as his personal bodyguard. Their professional relationship evolves into an intense and complex romance amidst the dangerous world of organized crime.
+                </p>
+            </div>
+        </div>
+        <button id="continue-to-friends-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg mt-8">
+            Continue
+        </button>
+    </div>
+
+    <!-- New page for best friends -->
+    <div id="best-friends-page" class="hidden glassmorphism-card rounded-2xl p-6 md:p-12 w-full max-w-2xl mx-auto text-center z-10">
+        <h2 class="text-3xl font-bold text-sky-400 mb-4 uppercase font-['Orbitron']">My Best Friends</h2>
+        <div class="space-y-8 text-left text-gray-300">
+            <div class="space-y-4">
+                <h3 class="text-2xl font-bold text-white font-['Orbitron']">Glenden Bete</h3>
+                <p>
+                    You're one of my most trusted friends. Thanks for always being there for me, I really appreciate our friendship.
+                </p>
+            </div>
+            <div class="space-y-4">
+                <h3 class="text-2xl font-bold text-white font-['Orbitron']">Christian Juanillo</h3>
+                <p>
+                    To my best friend Christian, thanks for the memories and for being a part of my life. You're an amazing friend and I'm grateful for you.
+                </p>
+            </div>
+        </div>
+        <button id="back-to-movies-btn" class="cool-btn py-3 px-8 rounded-full text-sm md:text-base tracking-wide shadow-lg mt-8">
+            Back to My Socials
+        </button>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements from the DOM ---
+            const mainCardEl = document.getElementById('main-card');
+            const titleEl = document.getElementById('main-title');
+            const passwordBtn = document.getElementById('password-btn');
+            const loginBtn = document.getElementById('login-btn');
+            const passwordContainer = document.getElementById('password-container');
+            const passwordInput = document.getElementById('password-input');
+            const errorMessageEl = document.getElementById('error-message');
+            const folderContentEl = document.getElementById('folder-content');
+            const continueBtn = document.getElementById('continue-btn');
+            const aboutMePage = document.getElementById('about-me-page');
+            const backBtn = document.getElementById('back-btn');
+            const favoriteMoviesPage = document.getElementById('favorite-movies-page');
+            const continueToFriendsBtn = document.getElementById('continue-to-friends-btn');
+            const bestFriendsPage = document.getElementById('best-friends-page');
+            const backToMoviesBtn = document.getElementById('back-to-movies-btn');
+
+            // --- Typing Animation for the Title ---
+            const textToType = "MICHO NEBULA";
+            let charIndex = 0;
+
+            function typeText() {
+                if (charIndex < textToType.length) {
+                    titleEl.textContent += textToType.charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeText, 100); // Adjust typing speed here
+                }
+            }
+            typeText();
+
+            // --- Password and Login Functionality ---
+            passwordBtn.addEventListener('click', () => {
+                passwordBtn.classList.add('hidden');
+                passwordContainer.classList.remove('hidden');
+                passwordContainer.classList.add('flex');
+                loginBtn.classList.remove('hidden');
+                passwordInput.focus();
+            });
+
+            loginBtn.addEventListener('click', () => {
+                const password = passwordInput.value;
+                const correctPassword = "michogwapo";
+
+                if (password === correctPassword) {
+                    mainCardEl.classList.add('hidden');
+                    folderContentEl.classList.remove('hidden');
+                    titleEl.textContent = "ACCESS GRANTED";
+                    errorMessageEl.classList.add('hidden');
+                } else {
+                    errorMessageEl.classList.remove('hidden');
+                    passwordInput.value = '';
+                }
+            });
+
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+
+            // --- "Continue" button functionality (from Secret Folder to About Me) ---
+            continueBtn.addEventListener('click', () => {
+                folderContentEl.classList.add('hidden');
+                aboutMePage.classList.remove('hidden');
+                titleEl.textContent = "ABOUT ME";
+            });
+
+            // --- New "Continue" button functionality (from About Me to Movies) ---
+            backBtn.addEventListener('click', () => {
+                aboutMePage.classList.add('hidden');
+                favoriteMoviesPage.classList.remove('hidden');
+                titleEl.textContent = "MY FAVORITE MOVIES";
+            });
+
+            // --- New "Continue" button functionality (from Movies to Best Friends) ---
+            continueToFriendsBtn.addEventListener('click', () => {
+                favoriteMoviesPage.classList.add('hidden');
+                bestFriendsPage.classList.remove('hidden');
+                titleEl.textContent = "MY BEST FRIENDS";
+            });
+
+            // --- New "Back to My Socials" button functionality ---
+            backToMoviesBtn.addEventListener('click', () => {
+                bestFriendsPage.classList.add('hidden');
+                folderContentEl.classList.remove('hidden');
+                titleEl.textContent = "ACCESS GRANTED";
+            });
+
+            // --- Code Rain effect on the canvas ---
+            const canvas = document.getElementById('code-rain-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            let columns;
+            let drops;
+            const fontSize = 16;
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:",.<>/?';
+
+            function setCanvasSize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                columns = Math.floor(canvas.width / fontSize);
+                drops = new Array(columns).fill(1);
+            }
+            
+            setCanvasSize();
+            window.addEventListener('resize', setCanvasSize);
+            
+            // New variables for controlling the speed of the animation
+            let lastTime = 0;
+            // The interval in milliseconds between each update. A higher number means slower animation.
+            const interval = 80;
+
+            // Main animation loop for the code rain
+            function draw(currentTime) {
+                // Dim the screen slightly with a semi-transparent black rectangle
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Set the font for the characters
+                ctx.font = `${fontSize}px monospace`;
+
+                // Only update the drops if the time since the last update is greater than the interval
+                if (currentTime - lastTime > interval) {
+                    // Loop over the columns to draw the characters
+                    for (let i = 0; i < drops.length; i++) {
+                        const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                        ctx.fillStyle = 'rgba(0, 255, 0, 0.8)'; // Green color for the code rain
+                        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                        // Send the drop back to the top randomly
+                        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+
+                        // Move the drop down
+                        drops[i]++;
+                    }
+                    lastTime = currentTime;
+                }
+                
+                // Request the next frame
+                requestAnimationFrame(draw);
+            }
+
+            // Start the animation.
+            requestAnimationFrame(draw);
+        });
+    </script>
+</body>
+</html>
